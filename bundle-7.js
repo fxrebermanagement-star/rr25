@@ -1,4 +1,4 @@
-/* rr25 · Paket 7/7 · Build 131 · erzeugt mit tools/bundle.py. Nicht von Hand bearbeiten:
+/* rr25 · Paket 7/7 · Build 132 · erzeugt mit tools/bundle.py. Nicht von Hand bearbeiten:
    Quelldatei ändern und neu erzeugen. Inhalt in dieser Reihenfolge: ritual-sichern.js, ritual-gerechnet.js, ritual-rueckblick.js, ritual-erinnern.js, ritual-mondhinweis.js, ritual-zaehler.js, ritual-danksatz.js, ritual-sterne.js, ritual-mondbild.js, ritual-tippen.js, ritual-b66.js, ritual-b80.js, ritual-b81.js, ritual-b82.js, ritual-x.js, ritual-b84.js, ritual-b85.js, ritual-b94.js, ritual-b95.js, ritual-b99.js, ritual-b103.js, ritual-echo-nachtrag.js, ritual-b109.js, ritual-b112.js, ritual-b127.js, ritual-b128.js */
 /* ==== ritual-sichern.js ==== */
 try{
@@ -1243,6 +1243,12 @@ try{
   }
   var MON3=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
   var RADMIN=2026, RADMAX=2030;
+  /* Build 132: Rauhnächte im Jahresrad. Beschreibung wie im Google-Kalender «Magie so sei es» (Rohdaten, sz "Rauhnächte"). */
+  function rauhDesc(l){
+    var ev=[]; try{ var D=window.RR25_KAL&&window.RR25_KAL.data&&window.RR25_KAL.data(); ev=(D&&D.events)||[]; }catch(x){}
+    var hit=ev.filter(function(e){ return e.sz==="Rauhnächte"&&dayFromStr(e.start)===l.rs; })[0];
+    return hit&&hit.d?String(hit.d):"";
+  }
   function buildRad(box,yy){
     var b=bern(), cy=b.y, y=yy||b.y, t=dn(b.y,b.m,b.d), y0=dn(y,1,1), len=dn(y+1,1,1)-y0, nx=nextFest(), W=440, C=220, R=130, LR=154, isNow=(y===cy);
     var YD=yearData(y,y0,len);
@@ -1253,11 +1259,11 @@ try{
     /* Build 111: Jahr wählen, Legende aus dem Gezeichneten, kurzer Hinweis mit «Mehr» */
     box.innerHTML='<div class="jrNav"><button type="button" class="jrY" data-d="-1" aria-label="Jahr zurück"'+(y<=RADMIN?' disabled':'')+'>‹</button><p class="jrH">Jahresrad '+y+'</p><button type="button" class="jrY" data-d="1" aria-label="Jahr vor"'+(y>=RADMAX?' disabled':'')+'>›</button></div>'+
       (isNow?'':'<p class="jrBackY"><button type="button" class="jrY" data-d="0">Zurück zu '+cy+'</button></p>')+
-      '<div class="jrStage"></div><div class="jrCard"></div><div class="jrLeg"></div><p class="jrNote"></p><div class="jrMore" hidden></div>';
+      '<div class="jrStage"></div><div class="jrRauhBox"></div><div class="jrCard"></div><div class="jrLeg"></div><p class="jrNote"></p><div class="jrMore" hidden></div>';
     [].forEach.call(box.querySelectorAll(".jrY"),function(bt){ bt.onclick=function(){ var d=+bt.getAttribute("data-d"), ny=d===0?cy:Math.max(RADMIN,Math.min(RADMAX,y+d)); if(JR){ JR.stop(); JR=null; } buildRad(box,ny); }; });
     var stage=box.querySelector(".jrStage"), card=box.querySelector(".jrCard"), note=box.querySelector(".jrNote"), more=box.querySelector(".jrMore");
-    var hasStill=YD.lanes.some(function(l){ return l.k==="STILL"; }), hasRet=YD.lanes.some(function(l){ return l.k==="SAISON"; });
-    var lg='<div><b>Ton</b><span><i class="d" style="background:#5fe0a0"></i>Soft</span><span><i class="l" style="background:#ff5470;height:5px"></i>Hard-Phase</span>'+(hasStill?'<span><i class="l" style="background:#9a96a8"></i>Still (Rauhnächte)</span>':'')+'</div>'+
+    var hasStill=YD.lanes.some(function(l){ return l.k==="STILL"&&l.sz!=="Rauhnächte"; }), hasRauh=YD.lanes.some(function(l){ return l.sz==="Rauhnächte"; }), hasRet=YD.lanes.some(function(l){ return l.k==="SAISON"; });
+    var lg='<div><b>Ton</b><span><i class="d" style="background:#5fe0a0"></i>Soft</span><span><i class="l" style="background:#ff5470;height:5px"></i>Hard-Phase</span>'+(hasStill?'<span><i class="l" style="background:#9a96a8"></i>Still (Rauhnächte)</span>':'')+(hasRauh?'<span><i class="l jrRauhLeg"></i>Rauhnächte</span>':'')+'</div>'+
       '<div><b>Mond</b><span><i class="d mv"></i>Vollmond</span><span><i class="d mn"></i>Neumond</span></div>'+
       '<div><b>Zeiten</b>'+(hasRet?'<span><i class="l"></i>Saison (rückläufig)</span>':'')+(YD.saison.length?'<span><i class="s"></i>Saison (Finsternis)</span>':'')+(YD.eclipses.length?'<span><i class="r"></i>Finsternis</span>':'')+(isNow?'<span><i class="h"></i>Heute</span>':'')+'</div>';
     box.querySelector(".jrLeg").innerHTML=lg;
@@ -1299,8 +1305,10 @@ try{
     /* Zeiträume */
     YD.lanes.forEach(function(l){
       var r=78-7*l.lane, f=TONF[l.k]||TONF.SOFT, a0=ang(l.s-y0), a1=ang(l.e-y0); if(a1-a0<1.2) a1=a0+1.2;
-      var id=info({title:l.sz,when:dstr(l.rs)+" bis "+dstr(l.re-1),tag:f.n,c:f.c,text:GRUND[l.sz]+(l.tab?" (vor Beginn der Kalenderdaten, aus Astronomiedaten ergänzt)":"")});
-      el("path",{d:arc(a0,a1,r),"class":"jrLane",stroke:f.c},rot);
+      var rn=l.sz==="Rauhnächte", gd=rn?rauhDesc(l):"";
+      var id=info({title:l.sz,when:dstr(l.rs)+" bis "+dstr(l.re-1),tag:rn?"Still":f.n,c:rn?"#c77dff":f.c,text:gd||(GRUND[l.sz]+(l.tab?" (vor Beginn der Kalenderdaten, aus Astronomiedaten ergänzt)":""))});
+      if(rn) l.xid=id;
+      el("path",{d:arc(a0,a1,r),"class":"jrLane"+(rn?" jrRauhArc":""),stroke:rn?"#c77dff":f.c},rot);
       el("path",{d:arc(a0,a1,r),"class":"jrHit2","data-x":id},rot);
     });
     /* Finsternis-Saison und Finsternisse (r=54) */
@@ -1374,6 +1382,19 @@ try{
       card.innerHTML=cardHtml(o.title,o.when,o.tag,o.text);
       if(buzz) buzzNow();
     }
+    /* Build 132: Karte «Rauhnächte» direkt unter dem Rad, ganze Zeit (auch über den Jahreswechsel), Tipp zeigt dieselbe Info-Karte wie der Bogen */
+    (function(){
+      var rb=box.querySelector(".jrRauhBox"); if(!rb) return;
+      var seen={}, html="";
+      YD.lanes.forEach(function(l){
+        if(l.sz!=="Rauhnächte"||seen[l.rs]) return; seen[l.rs]=1;
+        var gd=rauhDesc(l);
+        html+='<button type="button" class="jrRauhCard" data-x="'+l.xid+'"><b>Rauhnächte · '+dstr(l.rs)+new Date(l.rs*86400000).getUTCFullYear()+' – '+dstr(l.re-1)+new Date((l.re-1)*86400000).getUTCFullYear()+'</b>'+
+          (gd?'<span>'+h(gd).replace(/\n+/g,"<br>")+'</span>':'')+'</button>';
+      });
+      rb.innerHTML=html;
+      [].forEach.call(rb.querySelectorAll(".jrRauhCard"),function(bt){ bt.onclick=function(){ var o=infos[+bt.getAttribute("data-x")]; if(o) showInfo(o,true); }; });
+    })();
     function show(i,buzz){
       st.sel=i; var f=FEST[i], dd=days(i), fd=dd.fd, dt=new Date(Date.UTC(dd.y,fd.m-1,fd.d));
       nodes.forEach(function(n,k){ n.halo.setAttribute("class","jrHalo"+(k===i?" on":"")); n.lab.setAttribute("class","jrLab"+(k===i?" on":"")); });
@@ -1489,6 +1510,12 @@ try{
     ".jrHardArc{fill:none;stroke:#ff5470;stroke-width:9;stroke-linecap:butt;opacity:.9}",
     ".jrHit2{fill:none;stroke:transparent;stroke-width:13;cursor:pointer}",
     ".jrLane{fill:none;stroke-width:3;stroke-linecap:round;opacity:.8}",
+    /* Build 132: Rauhnächte, nur innerhalb #jrPanel */
+    "#jrPanel .jrLane.jrRauhArc{stroke-width:6.5;opacity:1;filter:url(#jrGlow) drop-shadow(0 0 5px #c77dff)}",
+    "#jrPanel .jrLeg i.jrRauhLeg{background:#c77dff;height:5px;box-shadow:0 0 6px rgba(199,125,255,.85)}",
+    "#jrPanel .jrRauhCard{display:block;width:100%;margin:.55rem 0 0;padding:.6rem .8rem;border-radius:14px;border:1px solid rgba(199,125,255,.55);border-left:4px solid #c77dff;background:linear-gradient(135deg,rgba(120,60,200,.22),rgba(255,120,220,.08));box-shadow:0 0 14px rgba(199,125,255,.28);color:#f3e8ff;text-align:left;font:inherit;cursor:pointer}",
+    "#jrPanel .jrRauhCard b{display:block;font-weight:600;font-size:.9rem;color:#e2c4ff;text-shadow:0 0 8px rgba(199,125,255,.55)}",
+    "#jrPanel .jrRauhCard span{display:block;margin-top:.25rem;font-size:.76rem;line-height:1.45;color:#d8c8f2}",
     ".jrSais{fill:none;stroke:#e0b45a;stroke-width:3;stroke-dasharray:4 4;stroke-linecap:butt;opacity:.8}",
     ".jrEcl{fill:#ff5470}",
     ".jrMv{fill:#fff3d8}.jrMn{fill:#0a0426;stroke:#cdb6ff;stroke-width:1.2}",

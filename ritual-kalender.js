@@ -11,6 +11,30 @@
   var MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   var NAME={SOFT:"Soft",HARD:"Hard",ECHO:"Echo",STILL:"Still",GRENZE:"Grenze",SAISON:"Saison"};
   function seas(t){ return K.seasons?K.seasons(t):[]; } /* Saisons: nur Anzeige, ändern den Ton nie */
+  /* Build 132: Rauhnächte sichtbar (nur Anzeige). Quelle: Rohdaten aus K.data().events mit sz "Rauhnächte"; Ende exklusiv, Jahreswechsel über Zeitstempel. */
+  function rauhDay(v){ var p=String(v||"").slice(0,10).split("-"); return new Date(+p[0],+p[1]-1,+p[2]).getTime(); }
+  function rauhList(){
+    var D=null; try{ D=K.data&&K.data(); }catch(e){}
+    return ((D&&D.events)||[]).filter(function(e){ return e.sz==="Rauhnächte"&&e.start; }).map(function(e){
+      var s=rauhDay(e.start), en=e.end?rauhDay(e.end):addDays(s,1);
+      return {s:s,e:en>s?en:addDays(s,1),t:String(e.t||"STILL · Rauhnächte"),d:String(e.d||"")};
+    }).sort(function(a,b){ return a.s-b.s; });
+  }
+  function rauhIn(a0,a1){ return rauhList().filter(function(x){ return x.s<a1&&x.e>a0; }); }
+  function rauhAt(dm){ return rauhList().some(function(x){ return x.s<=dm&&dm<x.e; }); }
+  function rauhDy(ms){ var d=new Date(ms); return d.getDate()+"."+(d.getMonth()+1)+"."; }
+  function rauhBand(L){
+    return L.map(function(x){
+      return '<div class="kalRauh"><b>Rauhnächte · '+rauhDy(x.s)+new Date(x.s).getFullYear()+' – '+rauhDy(x.e-1)+new Date(x.e-1).getFullYear()+' · Orakel, Rückschau, Echo</b></div>';
+    }).join("");
+  }
+  function rauhCards(L,now){
+    return L.map(function(x){
+      var run=x.s<=day0(now)&&day0(now)<x.e;
+      return '<article class="card kalcard kalRauhCard"><b>'+h(x.t)+'</b><div class="meta">'+dstr(x.s)+' – '+dstr(x.e-1)+(run?' · '+left(x,now):'')+'</div>'+
+        (x.d?'<p class="kalD">'+h(yr(x.d))+'</p>':'')+'<p class="meta">Saison · nur lesen. Ändert Ton und Tor nicht.</p></article>';
+    }).join("");
+  }
   /* Build 33: Datumsbereiche einheitlich mit Jahr («3.10. (…) – 14.11.2026» -> «3.10.2026 (…) – 14.11.2026», «30.1.–28.2.2027» -> «30.1.2027 – 28.2.2027») */
   function yr(s){ return String(s==null?"":s).replace(/(\b\d{1,2})\.(\d{1,2})\.(?!\d)((?:\s*\([^)]*\))?)\s*–\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/g,function(m,d1,m1,p,d2,m2,y){ return d1+"."+m1+"."+(+m1>+m2?y-1:y)+p+" – "+d2+"."+m2+"."+y; }); }
   function h(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -198,13 +222,13 @@
       for(var dm=m0;new Date(dm).getMonth()===d.getMonth();dm=addDays(dm,1)){
         var p=K.dayPartsIn(dm+12*3600000,L), calc=!p.items.some(function(x){ return x.src==="kal"; }), hard=p.items.some(function(x){ return !x.all&&x.k==="HARD"; });
         if(!calc) calcAll=false;
-        cells.push('<i class="kyD '+p.kind.toLowerCase()+(calc?' calc':'')+(hard?' hd':'')+(dm===day0(now)?' today':'')+'"></i>');
+        cells.push('<i class="kyD '+p.kind.toLowerCase()+(calc?' calc':'')+(hard?' hd':'')+(dm===day0(now)?' today':'')+(rauhAt(dm)?' rn':'')+'"></i>');
       }
       out.push('<button type="button" class="kyM'+(calcAll?' calc':'')+'" data-ym="'+m0+'"><b>'+MN[d.getMonth()].slice(0,3)+' '+String(d.getFullYear()).slice(2)+'</b><span class="kyG">'+cells.join("")+'</span></button>');
     }
     /* Build 110: Jahr zurück/vor (bis in die gerechneten Monate), «Monat» führt zurück zur Monatsansicht */
     return '<div class="kalMonth kalYear"><div class="kmHead">'+(YOFF>-1?'<button type="button" class="kmNav kyNav" data-y="-1" aria-label="Jahr zurück">‹</button>':'<span class="kmNav kmGhost"></span>')+'<b>Jahr · Sep '+y0+' – Aug '+(y0+1)+'</b><span class="kmR"><button type="button" class="kmYear" id="kyBack">Monat</button>'+(YOFF<3?'<button type="button" class="kmNav kyNav" data-y="1" aria-label="Jahr vor">›</button>':'<span class="kmNav kmGhost"></span>')+'</span></div>'+
-      '<div class="kyGrid">'+out.join("")+'</div>'+
+      '<div class="kyGrid">'+out.join("")+'</div>'+rauhBand(rauhIn(new Date(y0,8,1).getTime(),new Date(y0+1,8,1).getTime()))+
       LEG(true)+'</div>';
   }
   function month(now){
@@ -224,11 +248,11 @@
       var zz=seas(dm+12*3600000)[0]; if(zz) dots+='<i class="ds '+zz.k.toLowerCase()+'"></i>';
       var mk=M?M.day(dm+12*3600000).key:"", moon=mk==="voll"?"●":(mk==="neu"?"○":"");
       var calc=!p.items.some(function(x){ return x.src==="kal"; });
-      cells.push('<button type="button" class="kmDay '+p.kind.toLowerCase()+(dd.getMonth()!==d.getMonth()?' out':'')+(dm===day0(now)?' today':'')+(dm===SEL?' sel':'')+(calc?' calc':'')+'" data-day="'+dm+'" aria-label="'+dstr(dm)+' '+NAME[p.kind]+'">'+
+      cells.push('<button type="button" class="kmDay '+p.kind.toLowerCase()+(dd.getMonth()!==d.getMonth()?' out':'')+(dm===day0(now)?' today':'')+(dm===SEL?' sel':'')+(calc?' calc':'')+(rauhAt(dm)?' rn':'')+'" data-day="'+dm+'" aria-label="'+dstr(dm)+' '+NAME[p.kind]+(rauhAt(dm)?' · Rauhnächte':'')+'">'+
         (moon?'<span class="kmMoon">'+moon+'</span>':'')+'<span>'+dd.getDate()+'</span><span class="kmDots">'+dots+'</span></button>');
     }
     return '<div class="kalMonth"><div class="kmHead"><button type="button" class="kmNav" data-m="-1" aria-label="Monat zurück">‹</button><b>'+MN[d.getMonth()]+' '+d.getFullYear()+'</b><span class="kmR"><button type="button" class="kmYear" id="kmYear">Jahr</button><button type="button" class="kmNav" data-m="1" aria-label="Monat vor">›</button></span></div>'+
-      '<div class="kmGrid">'+cells.join("")+'</div>'+vmListe(m0)+
+      '<div class="kmGrid">'+cells.join("")+'</div>'+rauhBand(rauhIn(m0,new Date(d.getFullYear(),d.getMonth()+1,1).getTime()))+vmListe(m0)+
       LEG(false)+'</div>';
   }
   /* Build 126: Vollmondnamen im Monat, antippen öffnet den Tag */
@@ -248,7 +272,7 @@
   function LEG(yr){
     var a=['<i class="kl soft"></i>Soft','<i class="kl still"></i>Still','<i class="kl echo"></i>Echo','<i class="kl hard"></i>Hard-Phase','<i class="dh"></i>Hard-Feintakt'];
     if(!yr) a.push('<i class="de"></i>Nachlauf','<i class="dr"></i>Chronik');
-    a.push('<i class="ds hard"></i>Saison','● Voll','○ Neu');
+    a.push('<i class="ds hard"></i>Saison','<i class="rnLeg"></i>Rauhnächte','● Voll','○ Neu');
     if(yr) a.push('gestrichelt = gerechnet (ohne Hard)');
     return '<p class="kmLeg">'+a.map(function(x){ return '<span class="kmLi">'+x+'</span>'; }).join("")+'</p>';
   }
@@ -293,11 +317,14 @@
     var week=up.filter(function(x){ return x.s<wkEnd; }), rest=up.filter(function(x){ return x.s>=wkEnd; });
     CTX=[];
     var html='<p class="kalVormerken">Nur vormerken. Nicht automatisch setzen.</p>'+todayCard(T)+(YEAR?yearView(T):month(T))+(SEL!=null&&!YEAR?dayDetail(SEL,T):'');
-    html+='<p class="group">7 Tage</p>';
-    html+=week.length?cards(week,T):"<p class='meta'>Keine Fenster in 7 Tagen.</p>";
-    if(rest.length){
-      html+='<div class="row"><button type="button" class="btn ghost" id="kalMore">'+(OPENALL?"Woche":"Weitere "+rest.length+" Einträge")+'</button></div>';
-      if(OPENALL) html+='<p class="group">Weitere</p>'+cards(rest,T);
+    /* Build 132: Rauhnächte einmal in der Liste. Laufend oder in den nächsten 7 Tagen: bei «7 Tage», sonst unter «Weitere». */
+    var t0=day0(T), t7=addDays(t0,7), rauhAll=rauhList().filter(function(x){ return x.e>t0; });
+    var rauhWeek=rauhAll.filter(function(x){ return x.s<t7&&x.e>t0; }), rauhLater=rauhAll.filter(function(x){ return x.s>=t7; });
+    html+='<p class="group">7 Tage</p>'+rauhCards(rauhWeek,T);
+    html+=week.length?cards(week,T):(rauhWeek.length?"":"<p class='meta'>Keine Fenster in 7 Tagen.</p>");
+    if(rest.length||rauhLater.length){
+      html+='<div class="row"><button type="button" class="btn ghost" id="kalMore">'+(OPENALL?"Woche":"Weitere "+(rest.length+rauhLater.length)+" Einträge")+'</button></div>';
+      if(OPENALL) html+='<p class="group">Weitere</p>'+rauhCards(rauhLater,T)+cards(rest,T);
     }
     html+=covLine(T);
     box.innerHTML=html;
@@ -451,7 +478,15 @@
     ".kalcard.saison{border-left-style:double}.kalcard.saison.soft p.kalD{color:#9dffc4}.kalcard.saison.echo p.kalD{color:#dcb8ff}.kalcard.saison.still p.kalD{color:#dcd8e4}.kalcard.saison.grenze p.kalD{color:#ffc58a}",
     ".kalSz{font-weight:600}.kalSz.hard{color:#ff8a7a}.kalSz.soft{color:#7dffb0}.kalSz.echo{color:#dcb8ff}.kalSz.still{color:#dcd8e4}.kalSz.grenze{color:#ffc58a}",
     "i.ds{display:inline-block;width:5px;height:5px;box-sizing:border-box;border-radius:1px;transform:rotate(45deg);background:#ff5470}.kmLeg i.ds{margin:0 .25rem 0 .35rem}",
-    "i.ds.soft{background:#2ecc71}i.ds.echo{background:#9a4dff}i.ds.still{background:#c9c5d4}i.ds.grenze{background:#ff9f43}"
+    "i.ds.soft{background:#2ecc71}i.ds.echo{background:#9a4dff}i.ds.still{background:#c9c5d4}i.ds.grenze{background:#ff9f43}",
+    /* Build 132: Rauhnächte, nur innerhalb #kalList */
+    "#kalList .kalRauh{margin:.45rem 0 0;padding:.55rem .75rem;border-radius:14px;border:1px solid rgba(199,125,255,.55);background:linear-gradient(135deg,rgba(120,60,200,.22),rgba(255,120,220,.08));box-shadow:0 0 14px rgba(199,125,255,.28)}",
+    "#kalList .kalRauh b{display:block;font-weight:600;font-size:.86rem;color:#e2c4ff;text-shadow:0 0 8px rgba(199,125,255,.55)}",
+    "#kalList .kmDay.rn::after{content:\"\";position:absolute;left:4px;right:4px;bottom:1px;height:2px;border-radius:2px;background:#c77dff;box-shadow:0 0 5px rgba(199,125,255,.85);pointer-events:none}",
+    "#kalList .kyD.rn{box-shadow:inset 0 -2px 0 #c77dff}",
+    "#kalList .kmLeg i.rnLeg{display:inline-block;width:.8rem;height:2px;border-radius:2px;background:#c77dff;box-shadow:0 0 5px rgba(199,125,255,.8);margin:0 .25rem 0 .1rem;vertical-align:middle}",
+    "#kalList .kalRauhCard{border-left:5px solid #c77dff;background:linear-gradient(135deg,rgba(120,60,200,.22),rgba(255,120,220,.08));box-shadow:0 0 14px rgba(199,125,255,.22)}",
+    "#kalList .kalRauhCard b{color:#e2c4ff}#kalList .kalRauhCard p.kalD{color:#dcc4ff}"
   ].join("");
   document.head.appendChild(css);
   if(typeof show==="function" && !show._kal){
