@@ -12,21 +12,27 @@
   var TONE_NAME={soft:"Soft",hard:"Hard",grenze:"Grenze",feld:"Feld",neutral:"Abbruch"};
   var ANKER="Anker: Daumen und Zeigefinger zusammen. Eigener Vorname laut.";
   var ABBR_TXT="Ich stoppe jetzt. Die Arbeit ist nicht gesetzt.\nIch kehre vollständig in mich zurück.\nDas Feld ist geschlossen. So ist es.";
+  /* Build 133: Abbruch für die umgestellten Rituale. Kein erneutes Öffnen: stoppen, lösen, zurückkehren, hart schliessen, Endsiegel. */
+  var ABBR_NEU_A="Ich stoppe jetzt. Die Arbeit ist nicht gesetzt.";
+  var ABBR_NEU_B="Übergeben und versiegelt.\n\nIch kehre zurück. Ich bin RöffÄää.";
+  var ABBR_NEU_C="Ich schliesse mein Feld hart. Alles Böse hat keinen Zutritt, nur Gutes kann kommen.\n\nDie Energie gehört mir.\nSo sei es.\nSo sei es.\nSo sei es.";
+  /* Build 133: umgestellt sind alle festen Rituale ausser «Echo lesen» und neue Rituale X (r.rxNeu). Alte gespeicherte Rituale X behalten den Ablauf von Build 132. */
+  function istNeu(r){ if(!r) return false; if(/^rx_/.test(String(r.id))) return !!r.rxNeu; return r.id!=="echo"; }
   var LV={weich:"Weich",mittel:"Mittel",nagel:"Nagelhart"};
   /* Build 105: 3·6·9 bei Ritualen mit anderer Person. 3 Absicht (Segen/Fluch waehlbar) -> 6 Zugang -> ... -> Loesen -> 9 Echo «Was kam zurück?».
      [0]=Zugang-Erklaerung, [1]=Zugang-Satz, [2]=Loesen. Eingaben lokal: rr25_zugang_v1 (pro Ritual + Name), Echo im Chronik-Eintrag (e.echo). */
   /* Build 109: Zeilen mit {S} nur bei «als Segen», mit {F} nur bei «als Fluch» (fillT) */
   var ZUGANG={
-    schutz2:["{S}Der Zugang ist dein Draht zur Person: ihr Name laut, ein Foto, etwas von ihr, das du in der Hand hältst. Wähl, was sie dir am nächsten bringt.\n{F}Der Zugang ist dein Draht zur Person, gegen die du die Grenze setzt: ihr Name laut, ein Foto oder etwas von ihr in der Hand.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und das trägt sie.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und hier steht die Grenze.", "Tu:\nZugang weglegen, Hände ausschütteln.\n\nSprich:\n{S}Der Schutz bleibt bei [Name]. Mein Faden kommt zu mir zurück. Nichts hängt.\n{F}Die Grenze zu [Name] steht. Mein Faden kommt zu mir zurück. Nichts hängt."],
-    stopp:["{S}Der Zugang zeigt genau auf die Person, die geschützt werden soll: Name, Foto oder ein Gegenstand von ihr. Nicht auf den Schaden, nur auf sie.\n{F}Der Zugang zeigt genau auf die Person, von der der Schaden kommt: Name, Foto oder ein Gegenstand von ihr. Nur auf sie, auf nichts sonst.", "Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und hier hört der Schaden auf.", "Tu:\nZugang umdrehen oder zudecken.\n\nSprich:\nDer Riegel steht. Ich gehe raus. Vom Schaden klebt nichts an mir."],
-    heil:["{S}Der Zugang ist das, worüber die Heilung zu der Person fliesst: Foto, Name, ein Ort, an dem du sie dir gut vorstellst, oder das warme Gefühl, wenn du an sie denkst.\n{F}Der Zugang ist das, worüber die Arbeit zu der Person fliesst: Foto, Name, ein Gegenstand oder ein Ort, der zu ihr gehört.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und das Gute findet den Weg.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und die Arbeit findet den Weg.", "Tu:\nHände unter kaltes Wasser.\n\nSprich:\n{S}Die Heilung gehört [Name]. Ihre Last bleibt nicht bei mir. Ich bin wieder ich.\n{F}Was gesetzt ist, gehört [Name]. Nichts davon bleibt bei mir. Ich bin wieder ich."],
-    karma:["Der Zugang verbindet dich mit der Person, mit der etwas auszugleichen ist: Name, Foto oder ein Ding, das zu eurer Geschichte gehört.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und zwischen uns darf es ausgeglichen sein.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und was zurück muss, geht zurück.", "Tu:\nEinen Schritt zurück.\n\nSprich:\nWas ausgeglichen ist, ist ausgeglichen. [Name] geht ihren Weg, ich meinen."],
+    schutz2:["{S}Der Zugang ist dein Draht zur Person: ihr Name laut, ein Foto, etwas von ihr, das du in der Hand hältst. Wähl, was sie dir am nächsten bringt.\n{F}Der Name, ein Foto oder ein Gegenstand dient als Merkzeichen. Du bleibst in deinem eigenen Feld.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und das trägt sie.\n{F}Mein Merkzeichen ist [Zugang]. Ich bleibe ich. Was von [Name] kommt, bleibt bei [Name].", "Tu:\nZugang weglegen, Hände ausschütteln.\n\nSprich:\n{S}Der Schutz bleibt bei [Name]. Mein Faden kommt zu mir zurück. Nichts hängt.\n{F}Die Grenze zu [Name] steht. Mein Faden kommt zu mir zurück. Nichts hängt."],
+    stopp:["{S}Der Zugang zeigt genau auf die Person, die geschützt werden soll: Name, Foto oder ein Gegenstand von ihr. Nicht auf den Schaden, nur auf sie.\n{F}Der Name, ein Foto oder ein Gegenstand dient als Merkzeichen. Du bleibst in deinem eigenen Feld.", "Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und hier hört der Schaden auf.", "Tu:\nZugang umdrehen oder zudecken.\n\nSprich:\nDer Riegel steht. Ich gehe raus. Vom Schaden klebt nichts an mir."],
+    heil:["{S}Der Zugang ist dein Merkzeichen für die Heilung: Foto, Name, ein Ort, an dem du sie dir gut vorstellst, oder das warme Gefühl, wenn du an sie denkst.\n{F}Der Name, ein Foto oder ein Gegenstand dient als Merkzeichen. Du bleibst in deinem eigenen Feld.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und das Gute findet den Weg.\n{F}Mein Merkzeichen ist [Zugang]. Ich bleibe ich. Was von [Name] kommt, bleibt bei [Name].", "Tu:\nHände unter kaltes Wasser.\n\nSprich:\n{S}Die Heilung gehört [Name]. Ihre Last bleibt nicht bei mir. Ich bin wieder ich.\n{F}Was gesetzt ist, gehört [Name]. Nichts davon bleibt bei mir. Ich bin wieder ich."],
+    karma:["Der Zugang verbindet dich mit der Person, mit der etwas auszugleichen ist: Name, Foto oder ein Ding, das zu eurer Geschichte gehört.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und zwischen uns darf es ausgeglichen sein.\n{F}Mein Merkzeichen ist [Zugang]. Ich bleibe ich. Was von [Name] kommt, bleibt bei [Name].", "Tu:\nEinen Schritt zurück.\n\nSprich:\nWas ausgeglichen ist, ist ausgeglichen. [Name] geht ihren Weg, ich meinen."],
     zur:["Der Zugang ist die Stelle, an der deine Energie bei der Person hängt: Name, Foto, ein Geschenk von ihr oder der Ort, an dem es passiert ist.", "Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und von hier kommt meine Energie zu mir zurück.", "Tu:\nMit der Hand vom Zugang zu dir einen Bogen ziehen, dann loslassen.\n\nSprich:\nMeins ist bei mir. Was [Name] gehört, bleibt bei [Name]. Faden zu."],
-    segen:["{S}Der Zugang ist die Tür, durch die der Segen zur Person geht: ihr Name, ein Foto, ein Gegenstand oder ein Ort, der zu ihr und zu [Wofür] passt.\n{F}Der Zugang ist die Tür, durch die der Fluch zur Person geht: ihr Name, ein Foto, ein Gegenstand oder ein Ort, der zu ihr und zu [Wofür] passt.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und das trägt sie.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und hier trifft es.", "Tu:\n{S}Zugang sanft weglegen, lächeln.\n{F}Zugang weglegen, Hände ausschütteln.\n\nSprich:\n{S}Der Segen ist unterwegs und braucht mich nicht mehr. Ich lasse los.\n{F}Der Fluch ist unterwegs und braucht mich nicht mehr. Nichts davon klebt an mir."],
+    segen:["{S}Der Zugang ist dein Merkzeichen für den Segen: ihr Name, ein Foto, ein Gegenstand oder ein Ort, der zu ihr und zu [Wofür] passt.\n{F}Der Zugang ist die Tür, durch die der Fluch zur Person geht: ihr Name, ein Foto, ein Gegenstand oder ein Ort, der zu ihr und zu [Wofür] passt.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und das trägt sie.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und hier trifft es.", "Tu:\n{S}Zugang sanft weglegen, lächeln.\n{F}Zugang weglegen, Hände ausschütteln.\n\nSprich:\n{S}Der Segen ist unterwegs und braucht mich nicht mehr. Ich lasse los.\n{F}Der Fluch ist unterwegs und braucht mich nicht mehr. Nichts davon klebt an mir."],
     anz:["Der Zugang ist dein Faden zur Person: Name, Foto, ein Lied, ein Duft oder das Kribbeln, wenn du an sie denkst. Leicht halten, nicht festzurren.", "Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und hier wirkt es.", "Tu:\nLied aus, Foto weg.\n\nSprich:\nDer Faden ist gelegt. Ich lasse los, er wirkt."],
     trenn:["Der Zugang zeigt, wo die Verbindung zur Person sitzt, damit der Schnitt genau trifft: Name, Foto, ein Ding von ihr oder ein Gefühl im Körper.", "Mein Zugang ist [Zugang], und ich weiss: Hier hängt [Name] an mir, und hier wird gelöst.", "Tu:\nZugang aus dem Raum bringen oder einpacken.\n\nSprich:\nDer Schnitt ist gesetzt. Kein Faden zurück. Ich drehe mich nicht um."],
-    wesen:["Der Zugang ist der Punkt, über den die Wesenheit die Person findet: Name, Foto oder ein Gegenstand. Ohne Zugang keine Verbindung, mit klarem Zugang kein Irrweg.", "Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und nur hier gilt der Auftrag.", "Tu:\nZugang mit Salz umkreisen, dann weglegen.\n\nSprich:\nDer Zugang ist zu. Keine Präsenz geht über mich. [Name] und ich sind getrennt."],
-    ahn:["Der Zugang ist das, was dich mit der Ahnin oder dem Ahnen verbindet: Name, ein altes Foto, ein Erbstück, ein Ort der Familie oder ein vertrautes Gefühl.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und unsere Linie trägt.\n{F}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und hier wird die Linie begrenzt.", "Tu:\nErbstück zurück an seinen Platz.\n\nSprich:\n{S}Danke, [Name]. Du gehst in deine Welt, ich bleibe in meiner. Die Tür ist zu.\n{F}[Name], du gehst in deine Welt, ich bleibe in meiner. Die Tür ist zu."],
+    wesen:["Name, Foto oder Gegenstand dient nur als Merkzeichen, wem der Auftrag gilt. Jeder bleibt in seinem eigenen Feld.", "Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und nur hier gilt der Auftrag.", "Tu:\nZugang mit Salz umkreisen, dann weglegen.\n\nSprich:\nDer Zugang ist zu. Keine Präsenz geht über mich. [Name] und ich sind getrennt."],
+    ahn:["Der Zugang ist das, was dich mit der Ahnin oder dem Ahnen verbindet: Name, ein altes Foto, ein Erbstück, ein Ort der Familie oder ein vertrautes Gefühl.", "{S}Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und unsere Linie trägt.\n{F}Mein Merkzeichen ist [Zugang]. Ich bleibe ich. Was von [Name] kommt, bleibt bei [Name].", "Tu:\nErbstück zurück an seinen Platz.\n\nSprich:\n{S}Danke, [Name]. Du gehst in deine Welt, ich bleibe in meiner. Die Tür ist zu.\n{F}[Name], du gehst in deine Welt, ich bleibe in meiner. Die Tür ist zu."],
     fluch:["{F}Der Zugang ist die Bahn zur Person: ihr Name laut, ein Foto oder ein Ding von ihr. Genau auf sie, auf nichts sonst.\n{S}Der Zugang ist der Weg zur Person: ihr Name laut, ein Foto oder ein Ding von ihr. Genau auf sie, auf nichts sonst.", "{F}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und nur hier läuft die Bahn.\n{S}Mein Zugang ist [Zugang], und ich weiss: Hier steht [Name], und nur hier wirkt es.", "Tu:\nZugang mit Salz umkreisen, dann weglegen.\n\nSprich:\n{F}Die Bahn ist gesetzt. Ich gehe raus. Nichts davon klebt an mir.\n{S}Es ist gesetzt. Ich gehe raus. Nichts davon klebt an mir."],
     liebe:["Der Zugang ist dein Faden zur Person: Name, Foto, ein Geschenk von ihr, ein Lied oder das Gefühl, wenn du an sie denkst.", "Mein Zugang ist [Zugang], und ich weiss: Hier ist [Name], und hier hält der Faden.", "Tu:\nZugang weglegen, Hände ausschütteln.\n\nSprich:\nDer Faden ist gelegt. Ich lasse los, er hält."],
     liebe2:["Der Zugang verbindet dich mit beiden: zwei Namen, zwei Fotos nebeneinander oder ein Ding, das zu beiden gehört.", "Mein Zugang ist [Zugang], und ich weiss: Hier stehen [A] und [B], und zwischen ihnen hält der Faden.", "Tu:\nBeide Zugänge zusammenlegen, dann weglegen.\n\nSprich:\nDer Faden zwischen [A] und [B] ist gelegt. Ich gehe raus. Ich bin weder [A] noch [B]."],
@@ -140,14 +146,17 @@
       var fl=(m.Richtung==="Fluch");
       if(line.indexOf("{S}")===0 && fl) return false;
       if(line.indexOf("{F}")===0 && !fl) return false;
+      /* Build 133: {N0} nur ohne Namen (karma, zur) */
+      if(line.indexOf("{N0}")===0 && m.Name) return false;
       return true;
-    }).map(function(line){ return line.replace(/^\{[SF]\}/,""); });
+    }).map(function(line){ return line.replace(/^\{[SF]\}/,"").replace(/^\{N0\}/,""); });
     s=lines.join("\n");
     keys.forEach(function(k){ s=s.split("["+k+"]").join(m[k]?m[k]:"["+k+"]"); });
     return s;
   }
   function isStep(t,rx){ return rx.test(t); }
   function build(){
+    if(istNeu(cur.r)) return buildNeu();
     var r=cur.r, lv=cur.lvl, out=[];
     r.flow.forEach(function(st){ out.push([st[0],st[1]]); });
     function idx(rx){ for(var i=0;i<out.length;i++) if(rx.test(out[i][0])) return i; return -1; }
@@ -202,6 +211,71 @@
     }
     var kk=idx(/^Rückkehr$/);
     if(kk>=0 && r.id!=="schlaf") out[kk][1]+="\n\n"+ANKER;
+    cur.steps=out;
+  }
+  /* Build 133: Ablauf der umgestellten Rituale. Öffnen am Anfang, hartes Schliessen und Endsiegel am Schluss. */
+  function buildNeu(){
+    var r=cur.r, lv=cur.lvl, out=[];
+    r.flow.forEach(function(st){ out.push([st[0],st[1]]); });
+    function idx(rx){ for(var i=0;i<out.length;i++) if(rx.test(out[i][0])) return i; return -1; }
+    function put(i,items){ if(i<0||i>out.length) return false; out.splice.apply(out,[i,0].concat(items)); return true; }
+    if(r.haerte && lv){
+      var a=idx(/^Absicht$/);
+      if(a>=0){
+        if(lv==="weich") out[a][1]+="\nSanft und leise.";
+        if(lv==="nagel") out[a][1]+="\nKein Ausweg im Satz. Keine Hintertür.";
+      }
+      if(lv==="nagel" && r.ichHart){
+        /* nach Spiegel (sonst nach Absicht), vor Papier-Anker und Wesenheit */
+        var a2=idx(/^Spiegel$/); if(a2<0) a2=idx(/^Absicht$/);
+        if(a2>=0) put(a2+1,
+          [["Versetzen","Tu:\nName laut.\n\nSprich:\nIch bin [Name]. Nur für diesen einen Satz.\nVon innen setze ich die Bahn."],
+          ["Zurück aus [Name]","Sprich sofort:\nIch bin nicht mehr [Name].\nIch bin wieder ich. Die Quelle hält."]]);
+      }
+      if(lv!=="weich"){
+        var z=idx(/^369$/);
+        if(z>=0) put(z,[["Anker","Tu:\nDen Satz auf Papier. Unter die Kerze oder zum Foto.\n\nSprich:\nDer Satz hat Körper."+(lv==="nagel"?"\nEr bleibt, bis er erfüllt ist.":"")]]);
+      }
+      var z2=idx(/^369$/);
+      if(lv==="nagel" && z2>=0) out[z2][1]=out[z2][1].replace("Tu:\nJede Zeile laut. Antippen zählt.","Tu:\nHand auf den Anker. Laut, ohne Pause.");
+      if(lv==="weich" && z2>=0) out[z2][1]=out[z2][1].replace("Tu:\nJede Zeile laut. Antippen zählt.","Tu:\nLeise, ohne Druck.");
+      /* Endsiegel «So sei es» bleibt in allen Härtegraden vollständig */
+      var lo=idx(/^Loslassen$/);
+      if(lv==="nagel" && lo>=0) out[lo][1]+="\n\nTu:\nKerze mit Salz löschen, nicht blasen.";
+      var k=idx(/^Rückkehr$/);
+      if(lv==="nagel" && k>=0){
+        var who=r.need&&r.need.indexOf("A")>=0?"Ich bin nicht [A]. Ich bin nicht [B].":((r.ichHart||r.ich)?"Ich bin nicht mehr [Name].":"Ich bin nicht [Name].");
+        out[k][1]="Ich kehre zurück. Ich bin RöffÄää.\n\nDrei Schritte.\n\n1 Benennen:\n"+who+"\n\n2 Trennen:\nIch kehre vollständig in mich zurück. Meine Energie gehört nur mir. Alles Fremde löst sich und geht.\n\n3 Körper:\nFüsse. Atem. Hände. Raum.\nIch bin ganz bei mir. So ist es.";
+      }
+      var e=idx(/^Schluss$/);
+      if(e>=0 && lv==="nagel") out[e][1]=/\nTu:\n[^\n]*$/.test(out[e][1])?out[e][1].replace(/\nTu:\n[^\n]*$/,"\nTu:\nWasser. Alltag.\nFrist: nicht nachladen, nicht nachschauen. Die Arbeit läuft."):out[e][1]+"\n\nFrist: nicht nachladen, nicht nachschauen. Die Arbeit läuft.";
+    }
+    if(cur.wesen && !r.wesenSelf && !r.rxWesInFlow){
+      /* Filter und Auftrag vor dem Senden (vor Papier-Anker bzw. 369, sonst vor Senden) */
+      var a3=-1;
+      if(r.haerte&&lv&&lv!=="weich") a3=idx(/^Anker$/);
+      if(a3<0) a3=idx(/^369$/);
+      if(a3<0) a3=idx(/^Senden$/);
+      if(a3>=0) put(a3,
+        [["Wesenheit · Filter","Sprich:\nNur klare, stimmige Präsenz. Was drängt, bleibt draussen.\nWer bereit und geeignet ist, möge sich zeigen."],
+        ["Wesenheit · Auftrag","Sprich:\nDein Auftrag ist: "+(ownAuf()?"[AuftragW]":"[Auftrag]")+". Nur in diesem Rahmen.\nOhne unnötigen Schaden. Der Auftrag endet, wenn er erfüllt ist."]]);
+      var k2=idx(/^Rückkehr$/);
+      if(k2>=0) put(k2,[["Wesenheit · Entlassen","Sprich:\nDer Auftrag ist beendet, wenn er erfüllt ist. Ich danke dir.\nDu bist frei. Löse alle Verbindungen. Ich schliesse den Kontakt."]]);
+    }
+    /* Zugang direkt nach Absicht, Lösen direkt vor Rückkehr (vor Wesenheit · Entlassen, falls dort) */
+    var zg=ZUGANG[r.id];
+    if(zg){
+      var zi=idx(/^Absicht$/);
+      if(zi<0){ zi=idx(/^Wesenheit · Auftrag$/); if(zi<0) zi=idx(/^369$/); if(zi<0) zi=out.length-1; put(zi+1,[["Absicht",ABS_DEF]]); }
+      else put(zi+1,[["Zugang",zg[0]]]);
+      var zl=idx(/^Lösen$/);
+      if(zl<0){
+        zl=idx(/^Rückkehr$/); if(zl<0) zl=out.length;
+        put(zl,[["Lösen",zg[2]]]);
+      }
+    }
+    var kk=idx(/^Rückkehr$/);
+    if(kk>=0 && r.id!=="schlaf" && r.id!=="anker" && r.id!=="abbr" && out[kk][1].indexOf(ANKER)<0) out[kk][1]+="\n\n"+ANKER;
     cur.steps=out;
   }
   /* Ritual hat ein eigenes Auftragsfeld (z. B. Person übernehmen): die Wesenheit bekommt dann ein eigenes Feld */
@@ -326,8 +400,11 @@
   function startSteps(){ build(); cur.i=0; cur.started=true; step(); }
 
   function counter(text){
-    var rows=[], rest=[];
+    var rows=[], rest=[], neu=istNeu(cur&&cur.r);
     String(text).split("\n").forEach(function(l){
+      /* Build 133: «Einmal:» ist der einzelne Quellensatz (kein Zähler, kein «So sei es») */
+      var me=neu && l.match(/^Einmal:\s*(.*)$/);
+      if(me){ rows.push({n:9,t:me[1],einmal:true}); return; }
       var m=l.match(/^(Drei|Sechs|Neun):\s*(.*)$/);
       if(m) rows.push({n:{Drei:3,Sechs:6,Neun:9}[m[1]],t:m[2]});
       else if(!/^Kurz:$/.test(l)) rest.push(l);
@@ -336,6 +413,7 @@
     var head=rest.join("\n").replace(/\n+$/,"");
     /* Build 98: Quelle = 3x «So sei es» (Zaehler) plus ein einzelner Satz; zusammen ergeben Ich 3, Spiel 6, Quelle 3 + Satz den Abschluss */
     return '<p class="words">'+h(head)+'</p><div class="z369v2">'+rows.map(function(x){
+      if(x.einmal) return '<div class="zrow satz einmal"><span class="zn">👁</span><span class="zt">'+h(x.t)+'</span><small>Quelle · ein Satz, einmal</small></div>';
       if(x.n===9) return '<button type="button" class="zrow" data-max="3" data-c="0"><span class="zn">'+sym[9]+'</span><span class="zt">So sei es.</span><span class="zc">0/3</span><small>Quelle · 3×</small></button>'+
         (x.t?'<div class="zrow satz"><span class="zn">·</span><span class="zt">'+h(x.t)+'</span><small>Quelle · ein Satz, einmal</small></div>':'');
       return '<button type="button" class="zrow" data-max="'+x.n+'" data-c="0"><span class="zn">'+sym[x.n]+'</span><span class="zt">'+h(x.t)+'</span><span class="zc">0/'+x.n+'</span><small>'+lab[x.n]+'</small></button>';
@@ -390,7 +468,8 @@
     else if(/^Absicht$/.test(st[0]) && ZUGANG[r.id]){
       if(!cur.mem.Absicht){ var sg0=sigilAbsicht(); if(sg0) cur.mem.Absicht=sg0; }
       if(!cur.mem.Richtung) cur.mem.Richtung="Segen";
-      raw=raw+"\n\nIch richte mich auf "+(r.rxKurz||"[Absicht]")+" aus, als [Richtung].";
+      /* Build 133: bei umgestellten Ritualen ohne die zusätzliche Zeile «Ich richte mich auf … aus, als …» */
+      if(!istNeu(r)) raw=raw+"\n\nIch richte mich auf "+(r.rxKurz||"[Absicht]")+" aus, als [Richtung].";
       body='<p class="words" id="w0">'+h(fillT(raw))+'</p>'+
         '<div class="row rtg">'+["Segen","Fluch"].map(function(x){ return '<button type="button" class="chip'+(cur.mem.Richtung===x?" on":"")+'" data-rtg="'+x+'" aria-pressed="'+(cur.mem.Richtung===x)+'">als '+x+'</button>'; }).join("")+'</div>'+
         '<label class="absLab">Absicht · einmal<input class="nm" id="absT" data-n="Absicht" placeholder="Worauf richte ich mich aus?" value="'+h(cur.mem.Absicht||'')+'" autocomplete="off" maxlength="200"></label>'+
@@ -442,7 +521,7 @@
       }
       if(/^Zugang$/.test(st[0])) zgSave(r.id,zgWho(cur.mem),cur.mem.Zugang);
       if(!last){ cur.i++; step(); return; }
-      if(r.noStatus){ if(r.echoRead) finish((cur.mem.Echo||"").trim(),false); else echo(); } else status();
+      if(r.noStatus){ if(r.echoRead) finish((cur.mem.Echo||"").trim(),false); else echo(); } else if(istNeu(r)) echo(); else status();
     };
   }
   function status(){
@@ -507,7 +586,8 @@
       if(cur.mem.A) lines.push("Ich bin nicht [A]. Ich bin nicht [B].");
       if(cur.wesen||r.wesenSelf) lines.push("Wesenheit: Danke. Du bist frei. Löse alle Verbindungen. Ich schliesse den Kontakt.");
     }
-    var body='<p class="words">'+h(fillT(ABBR_TXT+(lines.length?"\n\n"+lines.join("\n"):"")))+'\n\nFüsse. Atem. Raum.</p>'+
+    var abTxt=istNeu(r)?(ABBR_NEU_A+(lines.length?"\n\n"+lines.join("\n"):"")+"\n\n"+ABBR_NEU_B+"\nFüsse. Atem. Raum.\n\n"+ABBR_NEU_C):(ABBR_TXT+(lines.length?"\n\n"+lines.join("\n"):""));
+    var body='<p class="words">'+h(fillT(abTxt))+(istNeu(r)?'':'\n\nFüsse. Atem. Raum.')+'</p>'+
       '<label class="gchk rk"><input type="checkbox" id="abOk"><span>Ich bin zurück.</span></label>';
     var prevI=cur.i;
     frame({title:"Abbruch",body:body,prev:"Weiter im Ritual",next:"Schliessen",noAbort:true});
@@ -524,6 +604,7 @@
     var mem={};
     if(wer){ mem.Name=wer; var p=String(wer).split(/\s*·\s*/); mem.A=p[0]||wer; mem.B=p[1]||""; }
     if(r.rxAbs) mem.Absicht=r.rxAbs;
+    if(r.rxRichtung) mem.Richtung=r.rxRichtung;
     cur={r:r,mem:mem,wer:wer||"",i:0,lvl:null,wesen:false,steps:[],started:false,ctx:ctx||null};
     window._rid=r.id;
     show("run");

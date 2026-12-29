@@ -12,14 +12,24 @@
   if(window.__rr25b83) return; window.__rr25b83=1;
   var KR="rr25_rezepte", KFAV="rr25_rz_fav", KT="rr25_tags_v1";
   var TH=[["schutz","Schutz"],["ruhe","Ruhe"],["herz","Herz"],["klaerung","Klärung"],["mut","Mut"],["heilung","Heilung"],["fuelle","Fülle"],["traum","Traum und Schwelle"],["ende","Abschluss"]];
-  var SATZ={schutz:"Ich bin geschützt. Mein Feld ist geschlossen.",ruhe:"Ich bin ruhig. Ich lasse los.",herz:"Mein Herz ist offen und klar.",klaerung:"Ich sehe klar.",mut:"Ich bin mutig und ruhig.",heilung:"Ich lasse Heilung zu, in meinem Tempo.",fuelle:"Ich bin versorgt. Genug ist da.",traum:"Ich gehe sanft über die Schwelle.",ende:"Es ist gut. Ich schliesse ab."};
+  /* Build 133: Vorlagen von Build 132 für alte gespeicherte Rituale X (vor Build 133 gespeichert) */
+  var SATZ0={schutz:"Ich bin geschützt. Mein Feld ist geschlossen."};
+  var SATZP0={schutz:"[N] ist geschützt. Das Feld um [N] ist geschlossen."};
+  var SATZF0={fuelle:"Was [N] hält, geht verloren. Es rinnt [N] durch die Finger.",ruhe:"[N] findet keinen Schlaf. Die Ruhe meidet [N].",herz:"[N] bleibt allein. Die Wärme zieht sich von [N] zurück.",heilung:"Die Kraft weicht von [N].",
+    klaerung:"Was [N] verbirgt, kommt ans Licht und bleibt dort.",mut:"Der Mut von [N] bricht. Die Kraft trägt nicht mehr.",traum:"Die Nächte von [N] werden unruhig. Kein Traum bringt Frieden."};
+  var X369F0={fuelle:["Es ist gesetzt.","Es rinnt davon.","[N] verliert."],ruhe:["Es ist gesetzt.","Die Ruhe bleibt fern.","[N] findet keinen Schlaf."],herz:["Es ist gesetzt.","Die Wärme zieht sich zurück.","[N] bleibt allein."],
+    heilung:["Es ist gesetzt.","Die Kraft weicht.","Es nimmt seinen Lauf."]};
+  var ALT=false; /* true, während ein altes gespeichertes Ritual X (v<4) aufgebaut wird */
+  var SATZ={schutz:"Ich bin geschützt. Mein Feld ist klar und stabil.",ruhe:"Ich bin ruhig. Ich lasse los.",herz:"Mein Herz ist offen und klar.",klaerung:"Ich sehe klar.",mut:"Ich bin mutig und ruhig.",heilung:"Ich lasse Heilung zu, in meinem Tempo.",fuelle:"Ich bin versorgt. Genug ist da.",traum:"Ich gehe sanft über die Schwelle.",ende:"Es ist gut. Ich schliesse ab."};
   /* Build 113: Sätze für eine Person (Segen) und als Fluch, [N] = Name */
-  var SATZP={schutz:"[N] ist geschützt. Das Feld um [N] ist geschlossen.",ruhe:"[N] ist ruhig. [N] darf loslassen.",herz:"Das Herz von [N] ist offen und klar.",klaerung:"[N] sieht klar.",mut:"[N] ist mutig und ruhig.",heilung:"Heilung findet den Weg zu [N], im eigenen Tempo.",fuelle:"[N] ist versorgt. Genug ist da.",traum:"[N] geht sanft über die Schwelle.",ende:"Es ist gut. Für [N] ist es abgeschlossen."};
+  var SATZP={schutz:"[N] ist geschützt und behütet.",ruhe:"[N] ist ruhig. [N] darf loslassen.",herz:"Das Herz von [N] ist offen und klar.",klaerung:"[N] sieht klar.",mut:"[N] ist mutig und ruhig.",heilung:"Heilung findet den Weg zu [N], im eigenen Tempo.",fuelle:"[N] ist versorgt. Genug ist da.",traum:"[N] geht sanft über die Schwelle.",ende:"Es ist gut. Für [N] ist es abgeschlossen."};
   /* Build 122: Fluch in Ritual X direkt und scharf, ohne er/sie (Name statt Pronomen) */
-  var SATZF={fuelle:"Was [N] hält, geht verloren. Es rinnt [N] durch die Finger.",ruhe:"[N] findet keinen Schlaf. Die Ruhe meidet [N].",herz:"[N] bleibt allein. Die Wärme zieht sich von [N] zurück.",heilung:"Die Kraft weicht von [N].",schutz:"Was [N] sendet, trifft [N] selbst.",
-    klaerung:"Was [N] verbirgt, kommt ans Licht und bleibt dort.",mut:"Der Mut von [N] bricht. Die Kraft trägt nicht mehr.",traum:"Die Nächte von [N] werden unruhig. Kein Traum bringt Frieden.",ende:"Zwischen [N] und mir ist es zu Ende. Der Faden reisst."};
-  var X369F={fuelle:["Es ist gesetzt.","Es rinnt davon.","[N] verliert."],ruhe:["Es ist gesetzt.","Die Ruhe bleibt fern.","[N] findet keinen Schlaf."],herz:["Es ist gesetzt.","Die Wärme zieht sich zurück.","[N] bleibt allein."],
-    heilung:["Es ist gesetzt.","Die Kraft weicht.","Es nimmt seinen Lauf."],schutz:["Es ist gesetzt.","Es kehrt zurück.","Es trifft den Sender."]};
+  /* Build 133: keine konkreten Strafen mehr in den automatischen Fluchvorlagen; Schutz und Abschluss bleiben */
+  var FLUCHSATZ="Was [N] gesetzt hat, kehrt zu [N] zurück. Das Feld regelt die Folgen.";
+  var SATZF={fuelle:FLUCHSATZ,ruhe:FLUCHSATZ,herz:FLUCHSATZ,heilung:FLUCHSATZ,schutz:"Was [N] sendet, trifft [N] selbst.",
+    klaerung:FLUCHSATZ,mut:FLUCHSATZ,traum:FLUCHSATZ,ende:"Zwischen [N] und mir ist es zu Ende. Der Faden reisst."};
+  var X369F={fuelle:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],ruhe:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],herz:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],
+    heilung:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],klaerung:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],mut:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],traum:["Es ist gesetzt.","Es nimmt seinen Lauf.","Das Feld regelt die Folgen."],schutz:["Es ist gesetzt.","Es kehrt zurück.","Es trifft den Sender."]};
   var SATZG={schutz:"Meine Grenze steht. Bis hierher und nicht weiter.",ruhe:"Meine Ruhe gehört mir. Die Grenze steht.",ende:"Es ist zu Ende. Die Grenze steht."};
   var TONS=[["Soft","tS"],["Grenze","tG"],["Hard","tH"],["Feld","tF"]];
   /* Überlieferung: Wochentag (0 So … 6 Sa) und Mondphase, in eigenen Worten, als Tradition */
@@ -93,8 +103,9 @@
   /* Satz nach Wahl: Person (Segen/Fluch), Situation, ich; Grenze mit eigenem Satz */
   function autoSatz(s){
     var n=fuerTxt(s), th=s.th;
-    if(isP(s)){ var M=s.rt==="Fluch"?SATZF:SATZP; return (M[th]||(s.rt==="Fluch"?"Was [N] gesetzt hat, kehrt zu [N] zurück.":"[N] ist gut begleitet. Das Gute findet den Weg.")).replace(/\[N\]/g,n); }
-    var b=(s.ton==="Grenze"&&SATZG[th])||SATZ[th]||"";
+    if(isP(s)){ var M=s.rt==="Fluch"?SATZF:SATZP;
+      if(ALT) M=s.rt==="Fluch"?Object.assign({},SATZF,SATZF0):Object.assign({},SATZP,SATZP0); return (M[th]||(s.rt==="Fluch"?"Was [N] gesetzt hat, kehrt zu [N] zurück.":"[N] ist gut begleitet. Das Gute findet den Weg.")).replace(/\[N\]/g,n); }
+    var b=(s.ton==="Grenze"&&SATZG[th])||(ALT&&SATZ0[th])||SATZ[th]||"";
     if(s.fm==="situation"&&n) return n+": "+(b?b.replace(/^Ich bin /,"Es ist ").replace(/^Ich /,"Es "):"Es wird gut.");
     return b;
   }
@@ -104,8 +115,52 @@
     herz:["Ich bin offen.","Liebe findet den Weg.","Ich sehe es. Es ist gesetzt."],klaerung:["Es wird klar.","Der Nebel löst sich.","Ich sehe es. Es ist klar."],mut:["Die Kraft ist da.","Die Energie fliesst.","Ich sehe es. Ich bin in der Kraft."],
     fuelle:["Ich bin versorgt.","Der Weg öffnet sich.","Ich sehe es. Es ist gesetzt."],ruhe:["Die Ruhe sitzt.","Alles Unruhige legt sich.","Ich sehe es. Es ist still und gut."],
     traum:["Die Schwelle ist offen.","Der Weg ist sanft.","Ich sehe es. Es ist getragen."],ende:["Die Verbindung löst sich.","Die Fäden fallen ab.","Ich sehe es. Es ist zu Ende."]};
-  function x369(){ if(isP(S)&&S.rt==="Fluch"){ var F=X369F[S.th]||["Es ist gesetzt.","Es nimmt seinen Lauf.","Es ist gesetzt."], n=fuerTxt(S); return [F[0],F[1],"Ich sehe es. "+F[2].replace(/\[N\]/g,n)]; } return X369[S.th]||["Es sitzt.","Es findet den Weg.","Ich sehe es. Es ist gesetzt."]; }
-  function build(){
+  function x369(){ if(isP(S)&&S.rt==="Fluch"){ var XF=ALT?Object.assign({},X369F,X369F0):X369F; var F=XF[S.th]||["Es ist gesetzt.","Es nimmt seinen Lauf.","Es ist gesetzt."], n=fuerTxt(S); return [F[0],F[1],"Ich sehe es. "+F[2].replace(/\[N\]/g,n)]; } return X369[S.th]||["Es sitzt.","Es findet den Weg.","Ich sehe es. Es ist gesetzt."]; }
+  function buildNeu(){
+    var hard=S.ton==="Hard", ab=(S.txt||"").trim()||autoSatz(S)||"So sei es.", w=fuerTxt(S), P=isP(S), fl=P&&S.rt==="Fluch";
+    var z=S.sel.map(function(id){ return DATA&&DATA.filter(function(e){ return e.id===id; })[0]; }).filter(Boolean);
+    var thn=(TH.filter(function(x){ return x[0]===S.th; })[0]||["","dieses Ritual"])[1];
+    var steps=[];
+    steps.push(["Vorbereitung","Tu:|Ruhiger Ort. Wasser bereit."+(z.length?" Bereit: "+z.map(kurz).join(", ")+".":"")+(hard?"|Zeit für die Rückkehr einplanen. Anker bereithalten (Wasser, Salz).":"")+(S.wes?"|Für die Wesenheit: ein Licht oder ein Platz, der nur ihr gehört.":"")+(fl?"||Tu:|Salz oder Rauch. Einmal um dich.||Sprich:|Was nicht hierher gehört, geht. Der Raum ist rein.":"")]);
+    var oe=fl?"Ich bin die Quelle und öffne das Feld.|Ich bin der Spieler. Die Quelle ist wach.":(P?"Ich bin die Quelle und öffne mein Feld.|Ich bleibe ich. "+w+" bleibt "+w+".":"Ich bin die Quelle und öffne das Feld.");
+    steps.push(["Öffnen","Tu:|Füsse. Drei Atemzüge.||Sprich:|"+oe]);
+    var abs;
+    if(fl) abs="Die Energie gehört allein mir, und ich nutze sie für diesen Fluch auf "+w+":|"+ab+"|Nicht mehr und nicht weniger. Ich setze und lasse los.";
+    else abs="Die Energie gehört allein mir, und ich nutze sie für "+thn+":|"+ab+(P?"|Nur zum Guten.":"");
+    steps.push(["Absicht","Sprich:|"+abs]);
+    if(P){
+      if(fl) steps.push(["Zugang 🙏","Der Zugang ist die Bahn zur Person: ihr Name laut, ein Foto oder ein Ding von ihr. Genau auf sie, auf nichts sonst.",{rep:1,zg:1,txt:"Mein Zugang ist [Zugang], und ich weiss: Hier steht "+w+", und nur hier läuft die Bahn.",name:w}]);
+      else steps.push(["Zugang 🙏","Name, Foto oder Gegenstand als Merkzeichen.",{rep:1,zg:1,txt:"Mein Merkzeichen ist [Zugang]. Ich bleibe ich.",name:w}]);
+    }
+    if(fl){
+      steps.push(["Rahmen","Sprich:|Nur die Bahn, die "+w+" selbst gelegt hat.|Nichts darüber hinaus. Kein Dritter. Ich kenne den Preis."]);
+      steps.push(["Spiegel","Tu:|Hände vor die Brust, Flächen nach aussen.||Sprich:|Was zurückkommt, prallt an meinem Feld ab und geht in die Erde.|Nichts davon bleibt an mir."]);
+    }
+    if(S.wes) steps.push(["Wesenheit · Einladung","Sprich:|Ich lade die Wesenheit ein, die mir wohlgesinnt ist. Nur für diesen Auftrag, nur für diese Zeit."]);
+    var tu=z.length?z.map(zSatz):["Ein kleiner Schritt von mir, hier und jetzt: Kerze, Atem oder Wasser."];
+    var tr=z.filter(function(e){ return e.text; }).map(function(e){ return kurz(e)+": "+e.text; });
+    var spiel="Tu:|"+tu.join("|")+(tr.length?"||Aus der Tradition:|"+tr.join("|"):"");
+    steps.push(["Spiel",(P?"Was tue ich für "+w+"?":"Was tue ich dafür?")+"||"+spiel]);
+    var q=x369();
+    steps.push(["Ich ❤️","Jede Zeile laut. Antippen zählt.||Sprich dreimal:",{rep:3,txt:q[0]}]);
+    steps.push(["Spiel 🙏","Sprich sechsmal:",{rep:6,txt:q[1]}]);
+    steps.push(["Quelle 👁","Einmal den Quelle-Satz:|«"+q[2]+"»"]);
+    steps.push(["Senden","Sprich dreimal:|Es ist so.|Es ist so.|Es ist so."]);
+    steps.push(["Loslassen","Sprich:|Übergeben und versiegelt."]);
+    if(S.wes) steps.push(["Wesenheit · Dank","Sprich:|Danke. Der Auftrag ist bei dir. Du gehst deinen Weg, ich bleibe in meinem."]);
+    if(fl) steps.push(["Gabe · Preis","Tu:|Eine Gabe hinstellen: Wasser, Salz oder etwas von dir.||Sprich:|Ich gebe das als Ausgleich. Ich trage den Preis."]);
+    var los=P?(fl?"Es ist gesetzt. Ich gehe raus. Nichts davon klebt an mir.":"Das Gute gehört "+w+". Die Last bleibt nicht bei mir. Ich bin wieder ich."):"Der Faden ist gelegt. Ich lasse los, er wirkt.";
+    if(fl) los="Die Bahn ist gesetzt. Ich gehe raus. Nichts davon klebt an mir.";
+    steps.push(["Lösen","Tu:|"+(fl?"Zugang mit Salz umkreisen, dann weglegen.":(P?"Zugang weglegen. Hände unter kaltes Wasser.":"Hände unter kaltes Wasser."))+"||Sprich:|"+los]);
+    steps.push(["Rückkehr","Sprich:|Ich kehre zurück. Ich bin RöffÄää.|"+(P?"Ich bin nicht "+w+". Ich kehre vollständig zurück.|"+(fl?"Meine Energie gehört mir. Ich bleibe im Spiel. Ich bleibe ich.|":"Meine Energie gehört mir.|"):"Ich bin ganz bei mir.|Meine Energie gehört mir.|")+"Füsse. Atem. Raum.||Anker: Daumen und Zeigefinger zusammen. Eigener Vorname laut."]);
+    if(fl) steps.push(["Reinigen","Tu:|Hände mit Salzwasser waschen. Das Wasser weggiessen.||Sprich:|Rein. Nichts bleibt an mir."]);
+    steps.push(["Feld zu",(fl?"Tu:|Grenze um dich.||":"")+"Sprich:|Ich schliesse mein Feld hart. Alles Böse hat keinen Zutritt, nur Gutes kann kommen."]);
+    steps.push(["So sei es","Sprich:|Die Energie gehört mir.||Sprich dreimal:|So sei es.|So sei es.|So sei es."]);
+    if(hard) steps.push(["Anker","Tu:|Wasser trinken. Salz kurz berühren. Etwas Alltägliches tun.||Sprich:|Anker gesetzt. Ich bin zurück."]);
+    steps.push(["Schluss","Sprich:|Danke, Feld.||Tu:|Wasser. Alltag."+(fl?" Nicht nachladen.":"")]);
+    return steps;
+  }
+  function buildAlt(){
     var hard=S.ton==="Hard", ab=(S.txt||"").trim()||autoSatz(S)||"So sei es.", w=fuerTxt(S), P=isP(S), fl=P&&S.rt==="Fluch";
     var z=S.sel.map(function(id){ return DATA&&DATA.filter(function(e){ return e.id===id; })[0]; }).filter(Boolean);
     var steps=[];
@@ -133,12 +188,20 @@
     steps.push(["Schluss","Sprich:|Danke, Feld.||Tu:|Wasser. Alltag."]);
     return steps;
   }
+  function build(alt){
+    if(alt){ var A0=ALT; ALT=true; try{ return buildAlt(); } finally { ALT=A0; } }
+    return buildNeu();
+  }
+  function altRec(r){ return !!r && !(r.v>=4); }
+  function altEdit(){ if(!S.eid) return false; var r=rez().filter(function(x){ return x.id===S.eid; })[0]; return altRec(r); }
   /* Build 113: «Tu:»/«Sprich:» als kleine Marke, Fragen und Erklärungen als ruhiger Text */
   function stepHtml(t){
     return String(t).split("||").map(function(b){ var L=b.split("|"); var head=L.shift(); return (/:$/.test(head)?'<p class="rzRh">':'<p class="rzRq">')+h(head)+'</p>'+L.map(function(x){ return '<p class="rzRl">'+h(x)+'</p>'; }).join(""); }).join("");
   }
   function defName(){ var t=TH.filter(function(x){ return x[0]===S.th; })[0]; return (t?t[1]:"Eigenes")+" · "+S.ton+(isP(S)?" · "+fuerTxt(S):""); }
-  function cur(){ return {id:S.eid||"rz"+Date.now().toString(36),v:3,rt:isP(S)?S.rt:"",wes:!!S.wes,name:(S.name||defName()).trim()||defName(),th:S.th,ton:S.ton,absicht:(S.txt||"").trim(),fuer:{m:S.fm,w:fuerTxt(S)},zut:S.sel.slice(),steps:build(),made:Date.now()}; }
+  function cur(){ return {id:S.eid||"rz"+Date.now().toString(36),v:4,rt:isP(S)?S.rt:"",wes:!!S.wes,name:(S.name||defName()).trim()||defName(),th:S.th,ton:S.ton,absicht:(S.txt||"").trim(),fuer:{m:S.fm,w:fuerTxt(S)},zut:S.sel.slice(),steps:build(),made:Date.now()}; }
+  /* Build 133: Start ohne Speichern eines alten gespeicherten Rituals (Bearbeiten) behält dessen bisherigen Ablauf */
+  function curStart(){ var c=cur(); if(altEdit()){ c.v=3; c.steps=build(true); } return c; }
   function viewer(r,i){
     var s=r.steps[i], last=i===r.steps.length-1, x=repOf(s), c=VIEW.c||0, n=x?x.rep:0;
     var zgi="", qt=x?x.txt:"";
@@ -285,19 +348,21 @@
     if(S.xs&&!S.th){ o+='<div class="rxCard"><p class="rxH">Magst du mir noch sagen, worum es geht?</p><div class="rzCh">'+TH.map(function(t){ return '<button type="button" data-xth="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div></div>'; }
     else if(S.xs&&S.th){
       if(S._needMat&&DATA){ S.sel=xMaterial(); S._needMat=false; } /* Build 122: Material nachholen, wenn das Lexikon erst nach dem Formen geladen ist */
-      var st=build(), P=isP(S), w=fuerTxt(S), thn=(TH.filter(function(x){ return x[0]===S.th; })[0]||["",""])[1], ab=(S.txt||"").trim()||autoSatz(S);
+      var st=build(altEdit()), P=isP(S), w=fuerTxt(S), thn=(TH.filter(function(x){ return x[0]===S.th; })[0]||["",""])[1], ab=(S.txt||"").trim()||autoSatz(S);
       var z=S.sel.map(function(id){ return DATA&&DATA.filter(function(e){ return e.id===id; })[0]; }).filter(Boolean), fb=xFarbe();
-      var zt=xZeit(), los=xFl()?[["Gabe · Preis","Eine Gabe hinstellen: Wasser, Salz oder etwas von dir. Ich gebe das als Ausgleich. Ich trage den Preis."],["Lösen","Zugang mit Salz umkreisen, dann weglegen. Die Bahn ist gesetzt. Ich gehe raus. Nichts davon klebt an mir."],["Rückkehr","Ich bin nicht "+w+". Ich kehre vollständig zurück. Meine Energie gehört mir. Ich bleibe im Spiel. Ich bleibe ich. Füsse. Atem. Raum."],["Reinigen","Hände mit Salzwasser waschen. Das Wasser weggiessen. Rein. Nichts bleibt an mir."],["Schluss","Danke, Feld. Wasser. Alltag. Nicht nachladen."]]:st.filter(function(s){ return /^(Lösen|Anker|Schluss|Rückkehr)/.test(s[0]); });
+      var ALT0=ALT, XALT=altEdit(); ALT=XALT;
+      var zt=xZeit(), los=xFl()?(XALT?[["Gabe · Preis","Eine Gabe hinstellen: Wasser, Salz oder etwas von dir. Ich gebe das als Ausgleich. Ich trage den Preis."],["Lösen","Zugang mit Salz umkreisen, dann weglegen. Die Bahn ist gesetzt. Ich gehe raus. Nichts davon klebt an mir."],["Rückkehr","Ich bin nicht "+w+". Ich kehre vollständig zurück. Meine Energie gehört mir. Ich bleibe im Spiel. Ich bleibe ich. Füsse. Atem. Raum."],["Reinigen","Hände mit Salzwasser waschen. Das Wasser weggiessen. Rein. Nichts bleibt an mir."],["Schluss","Danke, Feld. Wasser. Alltag. Nicht nachladen."]]:[["Gabe · Preis","Eine Gabe hinstellen: Wasser, Salz oder etwas von dir. Ich gebe das als Ausgleich. Ich trage den Preis."],["Lösen","Zugang mit Salz umkreisen, dann weglegen. Die Bahn ist gesetzt. Ich gehe raus. Nichts davon klebt an mir."],["Rückkehr","Ich kehre zurück. Ich bin RöffÄää. Ich bin nicht "+w+". Ich kehre vollständig zurück. Meine Energie gehört mir. Ich bleibe im Spiel. Ich bleibe ich. Füsse. Atem. Raum."],["Reinigen","Hände mit Salzwasser waschen. Das Wasser weggiessen. Rein. Nichts bleibt an mir."],["Feld zu","Grenze um dich. Ich schliesse mein Feld hart. Alles Böse hat keinen Zutritt, nur Gutes kann kommen."],["So sei es","Die Energie gehört mir. 3× So sei es."],["Schluss","Danke, Feld. Wasser. Alltag. Nicht nachladen."]]):st.filter(function(s){ return (XALT?/^(Lösen|Anker|Schluss|Rückkehr)/:/^(Gabe · Preis|Lösen|Rückkehr|Reinigen|Feld zu|So sei es|Anker|Schluss)/).test(s[0]); });
       o+='<div class="rxCard"><p class="rxK">Dein Ritual</p><h3 class="rxT">'+h(thn)+' · '+h(S.ton)+(P?' · '+h(S.rt):'')+'</h3><p class="rxF">'+h(fuerLab(S))+(S.wes?' · mit Wesenheit':'')+'</p>'+
         '<p class="rxH">Beste Zeit</p>'+(zt.length?zt.map(function(x){ return '<p class="rxL">'+h(x)+'</p>'; }).join(""):'<p class="rxL">Jederzeit, in Ruhe.</p>')+
-        (function(){ var q=x369(); return '<p class="rxH">Ablauf</p><p class="rxL"><b>Absicht</b> einmal: «'+h(ab)+'»</p>'+(P?'<p class="rxL"><b>Zugang</b> zu '+h(w)+': Name, Foto oder etwas in der Hand.</p>':'')+
-        '<p class="rxH">Ich · Spiel · Quelle</p><p class="rxL"><b>❤️ 3×</b> «'+h(q[0])+'»</p><p class="rxL"><b>🙏 6×</b> «'+h(q[1])+'»</p><p class="rxL"><b>👁 3×</b> «So sei es.» und einmal «'+h(q[2])+'»</p>'+
-        '<p class="rxL"><b>Siegel:</b> «Versiegelt. Übergeben. So sei es.»</p>'; })()+
+        (function(){ var q=x369(); return '<p class="rxH">Ablauf</p><p class="rxL"><b>Absicht</b> einmal: «'+h(ab)+'»</p>'+(P?'<p class="rxL"><b>Zugang</b> zu '+h(w)+': '+(!XALT&&!xFl()?'Name, Foto oder Gegenstand als Merkzeichen.':'Name, Foto oder etwas in der Hand.')+'</p>':'')+
+        '<p class="rxH">Ich · Spiel · Quelle</p><p class="rxL"><b>❤️ 3×</b> «'+h(q[0])+'»</p><p class="rxL"><b>🙏 6×</b> «'+h(q[1])+'»</p>'+(XALT?'<p class="rxL"><b>👁 3×</b> «So sei es.» und einmal «'+h(q[2])+'»</p>':'<p class="rxL"><b>👁 einmal</b> «'+h(q[2])+'»</p>')+
+        (XALT?'<p class="rxL"><b>Siegel:</b> «Versiegelt. Übergeben. So sei es.»</p>':'<p class="rxL"><b>Senden:</b> 3× «Es ist so.» · <b>Loslassen:</b> «Übergeben und versiegelt.»</p>'); })()+
         '<p class="rxH">Material</p><p class="rxL">'+(z.length?z.map(function(e){ return h(kurz(e)); }).join(" · "):"Kerze, Atem oder Wasser.")+(fb&&S.sel.indexOf(fb.id)<0?' · Farbe '+h(fb.name):'')+'</p>'+
         '<p class="rxH">Lösen und Anker</p>'+los.map(function(s){ var L=String(s[1]).split("|").filter(function(x){ return x&&!/:$/.test(x); }); return '<p class="rxL"><b>'+h(s[0])+':</b> '+h(L.join(" "))+'</p>'; }).join("")+
         '<div class="rzVb"><button type="button" class="btn ghost" data-a="start">Jetzt durchgehen</button><button type="button" class="btn primary" data-a="save">'+(S.eid?"Änderung speichern":"Speichern")+'</button></div>'+
         '<div class="rzVb"><button type="button" class="btn ghost" data-a="xplan">Vormerken</button></div>'+
         '<p class="rzRn">Nach dem Durchgehen steht es in der Chronik. Unten kannst du alles anpassen.</p></div>';
+      ALT=ALT0;
     }
     return o;
   }
@@ -314,7 +379,62 @@
   }
   /* Build 119: Ritual X laeuft durch denselben Ablauf wie die festen Rituale (ritual-runner-v2.js):
      Tor, Vorbereitung, Standort, Rahmen, Absicht (Segen/Fluch), Zugang, Ich · Spiel · Quelle auf einem Schirm, So sei es, Loesen, Rueckkehr mit Haekchen, Schluss, Status, Echo, Chronik. */
+  /* Build 133: neue Rituale X laufen in der neuen Reihenfolge. Alte gespeicherte Rituale X (v<4) behalten Ablauf, Texte und Zugang von Build 132. */
   function runFlow(rec){
+    var A0=ALT, alt=altRec(rec);
+    ALT=alt;
+    try{ if(alt) runFlowAlt(rec); else runFlowNeu(rec); }
+    finally{ ALT=A0; }
+  }
+  function runFlowNeu(rec){
+    var S1=S; S={th:rec.th||"",ton:rec.ton||"Soft",txt:rec.absicht||"",fm:(rec.fuer&&rec.fuer.m)||"ich",fw:(rec.fuer&&rec.fuer.w)||"",sel:(rec.zut||[]).slice(),name:rec.name||"",_txtAuto:"",rt:rec.rt||"Segen",wes:!!rec.wes,eid:rec.id};
+    try{
+      var P=isP(S), w=fuerTxt(S), q=x369(), thn=(TH.filter(function(x){ return x[0]===S.th; })[0]||["","Ritual"])[1];
+      var z=S.sel.map(function(id){ return DATA&&DATA.filter(function(e){ return e.id===id; })[0]; }).filter(Boolean);
+      var fl=P&&S.rt==="Fluch";
+      var abS=S.rt!=="Fluch"&&S.txt.trim()?S.txt.trim():autoSatz({fm:S.fm,fw:S.fw,th:S.th,rt:"Segen",ton:S.ton}), abF=S.rt==="Fluch"&&S.txt.trim()?S.txt.trim():autoSatz({fm:S.fm,fw:S.fw,th:S.th,rt:"Fluch",ton:S.ton});
+      if(w){ abS=abS.split(w).join("[Name]"); abF=abF.split(w).join("[Name]"); }
+      var vb;
+      if(fl) vb="Tu:\nEine Kerze. Wasser und Salz bereit."+(z.length?"\n"+z.map(zSatz).join("\n"):"")+"\n\nSprich:\nSoft-Karma zuerst, wenn es reicht. Sonst hier. Ich halte keinen Hass.\n\nTu:\nSalz oder Rauch. Einmal um dich.\n\nSprich:\nWas nicht hierher gehört, geht. Der Raum ist rein.";
+      else vb="Tu:\nRuhiger Ort. Eine Kerze. Wasser danach."+(z.length?"\n"+z.map(zSatz).join("\n"):"")+(S.ton==="Hard"?"\nZeit für die Rückkehr einplanen. Anker bereithalten (Wasser, Salz).":"")+"\n\nSprich:\n"+thn+(P?" für [Name]":"")+". Ich bleibe ich.";
+      var themaN=({herz:"Liebe",traum:"Traum",ende:"Abschluss"}[S.th]||thn);
+      var flow=[["Vorbereitung",(P?"Name oben.\n\n":"")+vb],
+        ["Öffnen","Tu:\nFüsse. Drei Atemzüge.\n\nSprich:\n"+(P?"{S}Ich bin die Quelle und öffne mein Feld.\n{S}Ich bleibe ich. [Name] bleibt [Name].\n{F}Ich bin die Quelle und öffne das Feld.\n{F}Ich bin der Spieler. Die Quelle ist wach.":"Ich bin die Quelle und öffne das Feld.")],
+        ["Absicht",P?("Sprich:\n{S}Die Energie gehört allein mir, und ich nutze sie für "+themaN+" für [Name]:\n{S}"+abS+"\n{S}Nur zum Guten.\n{F}Die Energie gehört allein mir, und ich nutze sie für diesen Fluch auf [Name]:\n{F}"+abF+"\n{F}Nicht mehr und nicht weniger. Ich setze und lasse los."):("Sprich:\nDie Energie gehört allein mir, und ich nutze sie für "+themaN+":\n"+(S.txt.trim()||abS))]];
+      if(fl){
+        flow.push(["Rahmen","Sprich:\nNur die Bahn, die [Name] selbst gelegt hat.\nNichts darüber hinaus. Kein Dritter. Ich kenne den Preis."]);
+        flow.push(["Spiegel","Tu:\nHände vor die Brust, Flächen nach aussen.\n\nSprich:\nWas zurückkommt, prallt an meinem Feld ab und geht in die Erde.\nNichts davon bleibt an mir."]);
+      }
+      if(S.wes) flow.push(["Wesenheit · Einladung","Sprich:\nIch lade die Wesenheit ein, die mir wohlgesinnt ist. Nur für diesen Auftrag, nur für diese Zeit."]);
+      flow.push(["369","Tu:\nJede Zeile laut. Antippen zählt.\n\nDrei: "+q[0]+"\nSechs: "+q[1]+"\nEinmal: "+q[2]]);
+      flow.push(["Senden","Sprich dreimal:\nEs ist so.\nEs ist so.\nEs ist so."]);
+      flow.push(["Loslassen","Sprich:\nÜbergeben und versiegelt."]);
+      if(S.wes) flow.push(["Wesenheit · Dank","Sprich:\nDanke. Der Auftrag ist bei dir. Du gehst deinen Weg, ich bleibe in meinem."]);
+      if(fl) flow.push(["Gabe · Preis","Tu:\nEine Gabe hinstellen: Wasser, Salz oder etwas von dir.\n\nSprich:\nIch gebe das als Ausgleich. Ich trage den Preis."]);
+      if(!P) flow.push(["Lösen","Tu:\nHände unter kaltes Wasser.\n\nSprich:\nDer Faden ist gelegt. Ich lasse los, er wirkt."]);
+      flow.push(["Rückkehr","Sprich:\nIch kehre zurück. Ich bin RöffÄää.\n"+(P?"Ich bin nicht [Name]. Ich kehre vollständig zurück.\n":"Ich bin ganz bei mir.\n")+(fl?"Meine Energie gehört mir. Ich bleibe im Spiel. Ich bleibe ich.\n":"Meine Energie gehört mir.\n")+"Füsse. Atem. Raum."]);
+      if(fl) flow.push(["Reinigen","Tu:\nHände mit Salzwasser waschen. Das Wasser weggiessen.\n\nSprich:\nRein. Nichts bleibt an mir."]);
+      flow.push(["Feld zu",(fl?"Tu:\nGrenze um dich.\n\n":"")+"Sprich:\nIch schliesse mein Feld hart. Alles Böse hat keinen Zutritt, nur Gutes kann kommen."]);
+      flow.push(["So sei es","Sprich:\nDie Energie gehört mir.\n\nSprich dreimal:\nSo sei es.\nSo sei es.\nSo sei es."]);
+      if(S.ton==="Hard") flow.push(["Anker","Tu:\nWasser trinken. Salz kurz berühren. Etwas Alltägliches tun.\n\nSprich:\nAnker gesetzt. Ich bin zurück."]);
+      flow.push(["Schluss","Sprich:\nDanke, Feld.\n\nTu:\nWasser. Alltag."+(fl?" Nicht nachladen.":"")]);
+      var id="rx_"+String(rec.id||Date.now().toString(36)), tone=String(S.ton||"Soft").toLowerCase();
+      var r={id:id,tone:/^(soft|hard|grenze|feld)$/.test(tone)?tone:"soft",t:"Ritual X · "+(rec.name||thn),s:"Ritual X.",cat:"Ritual X",hard:S.ton==="Hard",need:P?["Name"]:[],flow:flow};
+      r.rxNeu=true; r.rxWesInFlow=!!S.wes;
+      if(P&&S.rt==="Fluch") r.rxRichtung="Fluch"; /* Build 133: neues Ritual X «als Fluch» startet mit Richtung Fluch */
+      if(P&&window.RR25_ZUGANG) window.RR25_ZUGANG[id]=(S.rt==="Fluch"&&window.RR25_ZUGANG.fluch)?window.RR25_ZUGANG.fluch:["Name, Foto oder Gegenstand als Merkzeichen.",
+        "Mein Merkzeichen ist [Zugang]. Ich bleibe ich.",
+        "Tu:\nZugang weglegen. Hände unter kaltes Wasser.\n\nSprich:\n{S}Das Gute gehört [Name]. Die Last bleibt nicht bei mir. Ich bin wieder ich.\n{F}Es ist gesetzt. Ich gehe raus. Nichts davon klebt an mir."];
+      r.rxAbs=String((P?(S.rt==="Fluch"?abF:abS):(S.txt.trim()||abS))||"").split("[Name]").join(w||"").replace(/[\s.!]+$/,"");
+      r.thema=themaN;
+      r.rxKurz=themaN+" für "+(P?"[Name]":(w||"mich"));
+      for(var i=R.length-1;i>=0;i--) if(R[i].id===id) R.splice(i,1);
+      R.push(r);
+      S=S1; VIEW=null;
+      if(typeof openR==="function"){ try{ fromPlan=null; }catch(e){} openR(id,P?w:""); }
+    }catch(e){ S=S1; console.warn("rr25 ritual x run",e); }
+  }
+  function runFlowAlt(rec){
     var S1=S; S={th:rec.th||"",ton:rec.ton||"Soft",txt:rec.absicht||"",fm:(rec.fuer&&rec.fuer.m)||"ich",fw:(rec.fuer&&rec.fuer.w)||"",sel:(rec.zut||[]).slice(),name:rec.name||"",_txtAuto:"",rt:rec.rt||"Segen",wes:!!rec.wes,eid:rec.id};
     try{
       var P=isP(S), w=fuerTxt(S), q=x369(), thn=(TH.filter(function(x){ return x[0]===S.th; })[0]||["","Ritual"])[1];
@@ -375,7 +495,7 @@
     else { var F=favs(), v=vorschlag(); out+=v.length?'<div class="rzCh">'+v.map(function(e){ return '<button type="button" data-z="'+h(e.id)+'" class="'+(S.sel.indexOf(e.id)>=0?"on":"")+'">'+(F.indexOf(e.id)>=0?"★ ":"")+h(e.name)+'</button>'; }).join("")+'</div>':'<p class="rzRn">'+(S.th?"Dazu passt hier nichts. Das Ritual geht auch ohne Zutat.":"Wähle ein Thema, dann erscheinen passende Zutaten. Favoriten stehen immer zuerst.")+'</p>'; }
     if(DATA&&S.info){ var ie=DATA.filter(function(e){ return e.id===S.info; })[0]; if(ie) out+='<div class="rzZi" role="status"><b>'+h(ie.name)+'</b><span>'+h(ie.text)+'</span><button type="button" class="rzZiGo" data-lex="'+h(ie.id)+'">Im Lexikon ansehen</button></div>'; }
     var wn=wann(); if(wn) out+='<p class="rzRn rzWann">'+h(wn)+'</p>';
-    var steps=build();
+    var steps=build(altEdit());
     out+='<p class="rzRh">Vorschau · '+steps.length+' Schritte</p><p class="rzRn">'+steps.map(function(s){ var x=repOf(s); return h(s[0].replace(/ [^\wÄÖÜäöü·]+$/,""))+(x?" "+x.rep+"×":""); }).join(" → ")+'</p>';
     out+='<input id="rzRname" class="rzRi" maxlength="40" placeholder="Name" value="'+h((S._dn=defName(),S.name||S._dn))+'" autocomplete="off">';
     out+='<div class="rzVb"><button type="button" class="btn ghost" data-a="start">Jetzt durchgehen</button><button type="button" class="btn primary" data-a="save">'+(S.eid?"Änderung speichern":"Speichern")+'</button></div>';
@@ -416,7 +536,7 @@
     all("[data-tg]",function(b){ b.onclick=function(){ var z=document.getElementById("rzZeile"); if(z) VIEW.zeile=z.value; var k=b.getAttribute("data-tg"); VIEW[k]=!VIEW[k]; paint(); }; });
     all("[data-a]",function(b){ b.onclick=function(){
       var a=b.getAttribute("data-a");
-      if(a==="start"){ keep(); var cs=cur(); runFlow(cs); return; }
+      if(a==="start"){ keep(); var cs=curStart(); runFlow(cs); return; }
       else if(a==="save"){ keep(); var r=rez(), c0=cur(), ix=-1; r.forEach(function(x,j){ if(x.id===c0.id) ix=j; }); if(ix>=0) r[ix]=c0; else r.unshift(c0); setRez(r.slice(0,30)); S=S0(); UNDO=null; ASK=-1; paint(); MSG="Gespeichert ✦"; var mm=document.createElement("p"); mm.className="rzMsg"; mm.setAttribute("role","status"); mm.textContent=MSG; var bb=document.getElementById("rezBody"), sv0=bb&&bb.querySelector(".rzSv"); if(bb){ if(sv0) bb.insertBefore(mm,sv0.previousElementSibling); else bb.appendChild(mm); } MSG=""; setTimeout(function(){ try{ mm.remove(); }catch(e){} },2600); return; }
       else if(a==="neu"){ S=S0(); }
       else if(a==="xgo"){ xRun(); }
@@ -461,7 +581,7 @@
   }
   function paint(){
     var body=document.getElementById("rezBody"); if(!body) return;
-    body.innerHTML=VIEW?(VIEW.fin?(VIEW.sdone?danach():status()):viewer(VIEW.r,VIEW.i)):builderHtml(); bind(body);
+    body.innerHTML=VIEW?(VIEW.fin?(VIEW.sdone||!altRec(VIEW.r)?danach():status()):viewer(VIEW.r,VIEW.i)):builderHtml(); bind(body);
   }
   function ensure(){
     if(document.getElementById("rezept")) return;

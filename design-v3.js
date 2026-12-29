@@ -185,6 +185,10 @@
     if(/^(So sei es|Entlassen|Wesenheit · Entlassen|Siegel|Salz|Gabe · Preis|Lösen)$/.test(n)) return 3;
     /* Build 107: «Reinigen» ohne feste Phase: nach der Rückkehr (Fluch) bleibt es dort, vorne (Raum reinigen) zaehlt es zur Absicht */
     if(/^(Rückkehr|Schluss|Abschluss|Ende|Status|Echo)$/.test(n)) return 4;
+    /* Build 133: neue Schrittnamen der umgestellten Rituale */
+    if(/^Öffnen$/.test(n)) return 0;
+    if(/^(Senden|Loslassen)$/.test(n)) return 3;
+    if(/^(Zurückgeben|Feld zu)$/.test(n)) return 4;
     if(/^(Absicht|Zugang|Versetzen|Anker|Zurück aus|Wesenheit ·)/.test(n)) return 1;
     if(PRE.test(n)) return 0;
     return -1;
